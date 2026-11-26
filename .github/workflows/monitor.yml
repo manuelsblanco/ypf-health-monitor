@@ -154,6 +154,7 @@ jobs:
       - name: Notificar imágenes, enlaces y páginas inaccesibles
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
           EMAIL_TRANSPORT: ${{ vars.EMAIL_TRANSPORT || 'disabled' }}
           ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
           ALERT_EMAIL_FROM: ${{ secrets.ALERT_EMAIL_FROM }}
@@ -172,3 +173,21 @@ jobs:
           path: results/alerts.json
           retention-days: 14
           if-no-files-found: warn
+
+  technical-alert:
+    needs: [monitor, deploy, notifications]
+    if: always() && (needs.monitor.result == 'failure' || needs.deploy.result == 'failure' || needs.notifications.result == 'failure')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Avisar de fallo técnico a Teams
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          JOB_RESULTS: ${{ toJSON(needs) }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node src/notify-workflow-failure.js

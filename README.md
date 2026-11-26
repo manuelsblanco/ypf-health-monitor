@@ -86,6 +86,14 @@ Las alertas se consultan en https://github.com/manuelsblanco/ypf-health-monitor/
 
 Configuración: `notifications.enabled`, `label`, `assignees` y `maxNewPerRun` en `config.json`. Para inspeccionar incidencias localmente **sin enviar notificaciones**: `npm run alerts:preview`. El envío real se reserva a Actions. No se publican Issues de prueba simulados.
 
+### Alertas en Microsoft Teams
+
+Para enviar las incidencias confirmadas al canal de Teams, crea allí un webhook desde **Workflows** y guarda su URL en **Settings → Secrets and variables → Actions** de este repositorio con el nombre `TEAMS_WEBHOOK_URL`. El secreto debe configurarse en este repositorio aunque exista otro con el mismo nombre en `YPF_forms`.
+
+El job `notifications` envía una tarjeta solo cuando se crea o reabre una incidencia confirmada: página, recurso afectado y error observado. Incluye imágenes, enlaces, disponibilidad y recorridos funcionales, siguiendo las mismas reglas de confirmación que los Issues. Una incidencia que persiste no vuelve a avisar en cada ejecución. No envía avisos por bloqueos de acceso ni incidencias sin confirmar. Los envíos temporales fallidos se reintentan hasta tres veces; si no se entregan, el fallo queda en el log y en `results/alerts.json`. Una ejecución sin incidencias nuevas no envía mensajes.
+
+Un job independiente avisa a Teams si falla el monitor, el despliegue o el job de notificaciones, incluso cuando no se ha generado un informe. Los fallos por `health_policy=strict` corresponden a la salud observada del sitio y no se presentan como errores técnicos.
+
 ## Identidad visual y diagnósticos
 
 El estilo toma como referencia la guía de identidad visual YPF, versión 1.0, noviembre de 2024, proporcionada localmente. Se aplica el azul web `#0451E4`, blanco, grises `#E6E6E6`, `#AAAAAA` y `#3C3C3C`, y la familia DIN. Las variantes DIN Regular/Bold/Black y el logo proceden de los recursos publicados por YPF y se sirven desde `web/`, junto con el favicon oficial, sin depender de una hoja de estilos externa. Verde, ámbar y rojo se reservan para estados funcionales. El panel es un prototipo de monitoreo, no un sitio oficial de YPF.

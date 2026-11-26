@@ -5,6 +5,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { emailConfiguration, sendPendingEmails } from './email.js';
 import { collectAlerts, synchronizeAlerts } from './alerts.js';
+import { alertsForTeams, notifyTeams } from './teams.js';
 const exec = promisify(execFile);
 const config = JSON.parse(await readFile('config.json', 'utf8'));
 const report = JSON.parse(await readFile('results/latest.json', 'utf8'));
@@ -42,6 +43,7 @@ try {
   await exec('gh', ['label', 'create', settings.label, '--repo', repository, '--color', '0451E4', '--description', 'Incidencias automáticas del monitor de salud web', '--force']);
   const mailConfig = emailConfiguration();
   const result = await synchronizeAlerts(client, report, settings);
+  result.teams = await notifyTeams(alertsForTeams(result.events, collectAlerts(report)), process.env.TEAMS_WEBHOOK_URL);
   result.email = await sendPendingEmails(client, settings, mailConfig, report);
   if (!result.email.enabled) console.log('::warning::Correo directo sin configurar. Los avisos están disponibles en GitHub Issues.');
   await writeFile('results/alerts.json', JSON.stringify(result, null, 2));
