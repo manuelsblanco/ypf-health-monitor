@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   monitor:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions:
       contents: write
@@ -103,7 +103,7 @@ jobs:
           path: public
   deploy:
     needs: monitor
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
@@ -118,7 +118,7 @@ jobs:
   health-status:
     needs: [monitor, deploy]
     if: always() && needs.monitor.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
@@ -136,7 +136,7 @@ jobs:
   notifications:
     needs: [monitor, deploy]
     if: always() && needs.monitor.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -177,7 +177,7 @@ jobs:
   technical-alert:
     needs: [monitor, deploy, notifications]
     if: always() && (needs.monitor.result == 'failure' || needs.deploy.result == 'failure' || needs.notifications.result == 'failure')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
