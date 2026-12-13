@@ -8,9 +8,12 @@ export function normalizeUrl(value, base, options) {
     url.hash = '';
     if (binary.test(url.pathname)) return { reason: 'download', url: url.href };
     if (options.excludePatterns.some(pattern => new RegExp(pattern, 'i').test(url.href))) return { reason: 'excluded', url: url.href };
-    for (const key of [...url.searchParams.keys()]) if (!options.queryParameters.includes(key)) url.searchParams.delete(key);
+    const isExternal = !owned(url.href, options.allowedHosts, options.includeSubdomains);
+    const allowedParameters = new Set(options.queryParameters);
+    if (isExternal) for (const key of options.externalQueryParameters?.[url.hostname + url.pathname] || []) allowedParameters.add(key);
+    for (const key of [...url.searchParams.keys()]) if (!allowedParameters.has(key)) url.searchParams.delete(key);
     url.searchParams.sort();
-    if (!owned(url.href, options.allowedHosts, options.includeSubdomains)) return { reason: 'external', url: url.href };
+    if (isExternal) return { reason: 'external', url: url.href };
     return { url: url.href };
   } catch { return { reason: 'invalid' }; }
 }

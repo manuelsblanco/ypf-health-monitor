@@ -41,6 +41,22 @@ test('excluye LinkedIn de las comprobaciones externas configuradas', () => {
   assert.equal(normalizeUrl('https://example.com/', base, configured).reason, 'external');
 });
 
+test('excluye los vídeos y el perfil de YouTube indicados', () => {
+  const configured = JSON.parse(readFileSync(new URL('../config.json', import.meta.url))).crawl;
+  const base = 'https://www.ypf.com/';
+  assert.equal(normalizeUrl('https://www.youtube.com/embed/3jqrajofQkw', base, configured).reason, 'excluded');
+  assert.equal(normalizeUrl('https://www.youtube.com/ypfoficial', base, configured).reason, 'excluded');
+  assert.equal(normalizeUrl('https://www.youtube.com/watch?v=3jqrajofQkw', base, configured).reason, 'external');
+});
+
+test('conserva el id de Google Play sin conservar parámetros de seguimiento', () => {
+  const configured = JSON.parse(readFileSync(new URL('../config.json', import.meta.url))).crawl;
+  const result = normalizeUrl('https://play.google.com/store/apps/details?utm_source=ypf&id=com.ypf.app', 'https://www.ypf.com/', configured);
+  assert.equal(result.reason, 'external');
+  assert.equal(result.url, 'https://play.google.com/store/apps/details?id=com.ypf.app');
+  assert.equal(normalizeUrl('https://www.ypf.com/?id=123', 'https://www.ypf.com/', configured).url, 'https://www.ypf.com/');
+});
+
 test('las páginas descubiertas no heredan requisitos específicos de la portada', async () => {
   const cfg = config({ maxPages: 2, discoveredPage: { requiredSelectors: ['body'], minimumLoadedStylesheets: 1 } });
   cfg.targets[0].requiredPresentSelectors = ['header'];

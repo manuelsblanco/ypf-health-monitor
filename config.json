@@ -70,6 +70,8 @@
     "maxScrollMs": 10000,
     "excludePatterns": [
       "^https?://(?:[^/]+\\.)*linkedin\\.com(?:[/:?#]|$)",
+      "^https?://(?:www\\.)?youtube\\.com/embed/",
+      "^https?://(?:www\\.)?youtube\\.com/ypfoficial(?:[/?#]|$)",
       "/logout",
       "/signout",
       "/salir",
@@ -79,6 +81,9 @@
       "/error\\."
     ],
     "queryParameters": [],
+    "externalQueryParameters": {
+      "play.google.com/store/apps/details": ["id"]
+    },
     "checkExternalLinks": true,
     "maxExternalLinks": 20,
     "safeInteractions": [

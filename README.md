@@ -129,7 +129,8 @@ Editar `config.json`:
 - `maxPages`, `maxDepth`, `maxDurationMs`, `maxDiscoveredUrls`: presupuestos para evitar recorridos infinitos. El tiempo se revisa entre páginas; una página en curso puede superar el límite.
 - `maxScrollSteps`, `maxScrollMs`: presupuesto del scroll. `scrollComplete` indica si se llegó al final observado.
 - `queryParameters`: parámetros que distinguen páginas. Los demás se eliminan al normalizar, al igual que los fragmentos. Las SPA con rutas hash requieren adaptación.
-- `excludePatterns`: URLs excluidas, como LinkedIn (que bloquea el runner), logout, login y búsquedas. Los enlaces excluidos no generan comprobaciones HTTP ni alertas.
+- `externalQueryParameters`: parámetros necesarios para comprobar enlaces externos concretos. Google Play conserva `id` en `/store/apps/details`; se eliminan los parámetros de seguimiento.
+- `excludePatterns`: URLs excluidas, como LinkedIn, los vídeos insertados y el perfil de YPF en YouTube, logout, login y búsquedas. Los enlaces excluidos no generan comprobaciones HTTP ni alertas.
 - `safeInteractions`: botones conocidos permitidos y máximo de clics. No se envían formularios ni se hace clic en botones arbitrarios.
 - `checkExternalLinks` y `maxExternalLinks`: disponibilidad HTTP limitada de enlaces externos, sin recorrer esos sitios.
 - `targets`: requisitos particulares de cada semilla.
