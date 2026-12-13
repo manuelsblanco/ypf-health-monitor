@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { crawl, normalizeUrl } from '../src/crawl.js';
 const options = { enabled: true, strategy: 'bfs', allowedHosts: ['example.test'], maxPages: 20, maxDepth: 5,
   maxDurationMs: 30000, maxDiscoveredUrls: 100, queryParameters: ['page'], excludePatterns: ['/logout'], checkExternalLinks: false };
@@ -29,6 +30,15 @@ test('incluye subdominios de YPF sin aceptar dominios parecidos', () => {
   const opts = { ...options, allowedHosts: ['ypf.com'], includeSubdomains: true };
   assert.equal(normalizeUrl('https://inversores.ypf.com/', 'https://www.ypf.com/', opts).reason, undefined);
   assert.equal(normalizeUrl('https://ypf.com.evil.test/', 'https://www.ypf.com/', opts).reason, 'external');
+});
+
+test('excluye LinkedIn de las comprobaciones externas configuradas', () => {
+  const configured = JSON.parse(readFileSync(new URL('../config.json', import.meta.url))).crawl;
+  const base = 'https://www.ypf.com/';
+  assert.equal(normalizeUrl('https://www.linkedin.com/company/ypf-s-a-/', base, configured).reason, 'excluded');
+  assert.equal(normalizeUrl('https://linkedin.com/company/ypf-s-a-/', base, configured).reason, 'excluded');
+  assert.equal(normalizeUrl('https://www.linkedin.com.evil.test/', base, configured).reason, 'external');
+  assert.equal(normalizeUrl('https://example.com/', base, configured).reason, 'external');
 });
 
 test('las páginas descubiertas no heredan requisitos específicos de la portada', async () => {

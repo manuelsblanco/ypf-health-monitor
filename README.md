@@ -129,7 +129,7 @@ Editar `config.json`:
 - `maxPages`, `maxDepth`, `maxDurationMs`, `maxDiscoveredUrls`: presupuestos para evitar recorridos infinitos. El tiempo se revisa entre páginas; una página en curso puede superar el límite.
 - `maxScrollSteps`, `maxScrollMs`: presupuesto del scroll. `scrollComplete` indica si se llegó al final observado.
 - `queryParameters`: parámetros que distinguen páginas. Los demás se eliminan al normalizar, al igual que los fragmentos. Las SPA con rutas hash requieren adaptación.
-- `excludePatterns`: rutas excluidas, como logout, login y búsquedas.
+- `excludePatterns`: URLs excluidas, como LinkedIn (que bloquea el runner), logout, login y búsquedas. Los enlaces excluidos no generan comprobaciones HTTP ni alertas.
 - `safeInteractions`: botones conocidos permitidos y máximo de clics. No se envían formularios ni se hace clic en botones arbitrarios.
 - `checkExternalLinks` y `maxExternalLinks`: disponibilidad HTTP limitada de enlaces externos, sin recorrer esos sitios.
 - `targets`: requisitos particulares de cada semilla.

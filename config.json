@@ -69,6 +69,7 @@
     "maxScrollSteps": 20,
     "maxScrollMs": 10000,
     "excludePatterns": [
+      "^https?://(?:[^/]+\\.)*linkedin\\.com(?:[/:?#]|$)",
       "/logout",
       "/signout",
       "/salir",
